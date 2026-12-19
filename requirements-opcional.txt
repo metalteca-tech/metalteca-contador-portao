@@ -1,0 +1,4 @@
+# So para o contador direto no RTSP (contador_portao/app_rtsp.py).
+# A logica de contagem e os testes nao precisam de nada instalado.
+ultralytics
+opencv-python
