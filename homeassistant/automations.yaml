@@ -1,0 +1,75 @@
+# Automacoes do contador. Requer a integracao Frigate no Home
+# Assistant (HACS) e o app do Home Assistant no celular para o alerta.
+# Troque notify.mobile_app_SEU_CELULAR pelo servico do seu aparelho.
+
+- alias: "Portao: pessoa entrou"
+  trigger:
+    - platform: mqtt
+      topic: frigate/events
+  condition:
+    - condition: template
+      value_template: >
+        {{ trigger.payload_json['type'] == 'new'
+           and trigger.payload_json['after']['camera'] == 'portao'
+           and trigger.payload_json['after']['label'] == 'person'
+           and 'linha_portao' in trigger.payload_json['after']['entered_zones'] }}
+  action:
+    - service: counter.increment
+      target:
+        entity_id: counter.pessoas_dentro
+
+- alias: "Portao: carro entrou"
+  trigger:
+    - platform: mqtt
+      topic: frigate/events
+  condition:
+    - condition: template
+      value_template: >
+        {{ trigger.payload_json['type'] == 'new'
+           and trigger.payload_json['after']['camera'] == 'portao'
+           and trigger.payload_json['after']['label'] == 'car'
+           and 'linha_portao' in trigger.payload_json['after']['entered_zones'] }}
+  action:
+    - service: counter.increment
+      target:
+        entity_id: counter.carros_dentro
+
+- alias: "Portao: passou do limite de pessoas"
+  trigger:
+    - platform: numeric_state
+      entity_id: counter.pessoas_dentro
+      above: input_number.limite_pessoas_portao
+  action:
+    - service: notify.mobile_app_SEU_CELULAR
+      data:
+        title: "Portao da oficina"
+        message: >
+          Passou do limite: {{ states('counter.pessoas_dentro') }}
+          pessoas dentro (limite {{ states('input_number.limite_pessoas_portao') }}).
+
+- alias: "Portao: passou do limite de carros"
+  trigger:
+    - platform: numeric_state
+      entity_id: counter.carros_dentro
+      above: input_number.limite_carros_portao
+  action:
+    - service: notify.mobile_app_SEU_CELULAR
+      data:
+        title: "Portao da oficina"
+        message: >
+          Carro a mais: {{ states('counter.carros_dentro') }} dentro
+          (limite {{ states('input_number.limite_carros_portao') }}).
+
+# Sensor de ruido opcional: troque sensor.ruido_db pelo seu sensor.
+# Mede volume, nao grava som. Alerta so com barulho sustentado.
+- alias: "Oficina: ruido alto sustentado"
+  trigger:
+    - platform: numeric_state
+      entity_id: sensor.ruido_db
+      above: input_number.limite_ruido_db
+      for: "00:00:30"
+  action:
+    - service: notify.mobile_app_SEU_CELULAR
+      data:
+        title: "Oficina"
+        message: "Ruido acima de {{ states('input_number.limite_ruido_db') }} dB ha 30 s."

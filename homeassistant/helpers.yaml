@@ -1,0 +1,31 @@
+# Cole no configuration.yaml do Home Assistant (ou via interface:
+# Configuracoes > Dispositivos > Ajudantes).
+input_number:
+  limite_pessoas_portao:
+    name: Limite de pessoas no portao
+    min: 0
+    max: 50
+    step: 1
+    initial: 6
+  limite_carros_portao:
+    name: Limite de carros no portao
+    min: 0
+    max: 20
+    step: 1
+    initial: 2
+  limite_ruido_db:
+    name: Limite de ruido (dB)
+    min: 40
+    max: 110
+    step: 1
+    initial: 85
+
+counter:
+  pessoas_dentro:
+    name: Pessoas dentro
+    initial: 0
+    step: 1
+  carros_dentro:
+    name: Carros dentro
+    initial: 0
+    step: 1
