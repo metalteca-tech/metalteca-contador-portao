@@ -1,0 +1,60 @@
+# Frigate: camera do portao detectando pessoa e carro.
+# Troque IP/usuario e o caminho do substream pelo da sua camera.
+# A senha vem da variavel FRIGATE_RTSP_PASSWORD (arquivo .env).
+mqtt:
+  host: mosquitto
+  port: 1883
+
+detectors:
+  cpu:
+    type: cpu
+    num_threads: 4
+
+cameras:
+  portao:
+    ffmpeg:
+      inputs:
+        # Substream leve (deteccao) — ajuste o caminho ao fabricante.
+        - path: rtsp://admin:{FRIGATE_RTSP_PASSWORD}@192.168.1.50:554/sub
+          roles:
+            - detect
+        # Stream principal (gravacao dos eventos).
+        - path: rtsp://admin:{FRIGATE_RTSP_PASSWORD}@192.168.1.50:554/main
+          roles:
+            - record
+    detect:
+      enabled: true
+      width: 1280
+      height: 720
+      fps: 5
+    objects:
+      track:
+        - person
+        - car
+      filters:
+        person:
+          min_score: 0.5
+          threshold: 0.7
+        car:
+          min_score: 0.5
+          threshold: 0.7
+    zones:
+      # Zona da linha do portao: ajuste as coordenadas (0..1) na
+      # calibracao. Quem cruza a zona gera evento de entrada/saida.
+      linha_portao:
+        coordinates: 0.15,0.48,0.85,0.48,0.85,0.62,0.15,0.62
+        objects:
+          - person
+          - car
+        inertia: 3
+    record:
+      enabled: true
+      retain:
+        days: 0
+      events:
+        retain:
+          default: 7
+    snapshots:
+      enabled: true
+      retain:
+        default: 7
